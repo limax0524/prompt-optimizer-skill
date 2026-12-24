@@ -76,14 +76,14 @@ jobs:
           skillhub publish skill/prompt-optimizer --dry-run
 
       - name: Login to SkillHub
-        if: \${{ inputs.confirm_publish == 'YES' }}
+        if: ${{ inputs.confirm_publish == 'YES' }}
         shell: bash
         env:
-          SKILLHUB_API_TOKEN: \${{ secrets.SKILLHUB_API_TOKEN }}
+          SKILLHUB_API_TOKEN: ${{ secrets.SKILLHUB_API_TOKEN }}
         run: |
           set -euo pipefail
           export PATH="$HOME/.local/bin:$PATH"
-          if [[ -z "\${SKILLHUB_API_TOKEN:-}" ]]; then
+          if [[ -z "${SKILLHUB_API_TOKEN:-}" ]]; then
             echo "::error::Missing repository Actions secret SKILLHUB_API_TOKEN"
             exit 1
           fi
@@ -92,15 +92,15 @@ jobs:
           skillhub auth whoami
 
       - name: Submit publication for review
-        if: \${{ inputs.confirm_publish == 'YES' }}
+        if: ${{ inputs.confirm_publish == 'YES' }}
         shell: bash
         env:
-          CHANGELOG: \${{ inputs.changelog }}
+          CHANGELOG: ${{ inputs.changelog }}
         run: |
           set -euo pipefail
           export PATH="$HOME/.local/bin:$PATH"
           skillhub publish skill/prompt-optimizer --changelog "$CHANGELOG"
 
       - name: Report dry-run only
-        if: \${{ inputs.confirm_publish != 'YES' }}
+        if: ${{ inputs.confirm_publish != 'YES' }}
         run: echo "Dry-run completed. No SkillHub submission was made."
