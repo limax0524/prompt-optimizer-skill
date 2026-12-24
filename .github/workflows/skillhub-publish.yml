@@ -8,9 +8,9 @@ on:
         required: true
         type: choice
         options:
-          - NO
-          - YES
-        default: NO
+          - "NO"
+          - "YES"
+        default: "NO"
       changelog:
         description: "本次发布说明"
         required: true
