@@ -1,124 +1,81 @@
 # Prompt Optimizer｜通用提示词优化器
 
-**当前稳定版本：** `1.0.0`  
+**版本：** 1.0.0  
 **作者：** [@limax0524](https://github.com/limax0524)  
 **许可证：** MIT  
-**支持平台：** OpenAI Codex、WorkBuddy（通过 SkillHub 分发）
+**仓库：** https://github.com/limax0524/prompt-optimizer-skill
 
-把自然语言想法、项目需求和草稿提示词，转化为准确、完整、可执行、可验收、可复用的专业提示词。核心 Skill 不依赖外部 API，也不会自动执行用户原本的项目任务。
+将自然语言想法、项目需求或现有提示词，优化为准确、完整、可执行、可验收、可复用的专业提示词。默认只优化提示词，不执行提示词中描述的项目任务。
 
 ## 功能
 
 - 六要素框架：Role、Goal、Context、Input、Constraints、Output。
-- 自动识别研究、学习、编程、产品、商业、内容、数据和自动化任务。
-- 复杂任务拆解：主提示词、工作包、依赖、检查点和验收标准。
-- 质量检查：歧义、逻辑冲突、可行性、权限、安全和可复用性。
-- 可选本地提示词库：保存、搜索、查看、更新、归档和导出。
-
-## 平台分发
-
-### Codex
-
-本仓库包含 Codex 插件和 Git-backed marketplace。无需下载 ZIP：
-
-```bash
-codex plugin marketplace add limax0524/prompt-optimizer-skill \
-  --ref main \
-  --sparse .agents/plugins \
-  --sparse plugins
-
-codex plugin list --marketplace prompt-optimizer --available --json
-codex plugin add prompt-optimizer@prompt-optimizer
-```
-
-安装后开始一个新会话。调用示例：
-
-```text
-$prompt-optimizer 帮我把这个项目想法优化成可直接交给 AI Agent 的提示词；只优化，不执行。
-```
-
-更新：
-
-```bash
-codex plugin marketplace upgrade prompt-optimizer
-codex plugin list --marketplace prompt-optimizer --json
-```
-
-刷新后请检查已安装版本，并在新会话中测试。如果客户端未刷新已安装插件，可先执行 `codex plugin remove prompt-optimizer@prompt-optimizer`，再重新执行安装命令。
-
-### WorkBuddy
-
-WorkBuddy 通过 SkillHub 获取公开技能。SkillHub 审核通过并公开后，在 WorkBuddy 的 SkillHub/技能市场中搜索 **通用提示词优化器** 或 `prompt-optimizer-limax0524`，安装并启用即可。
-
-本仓库的 GitHub Actions 可以构建 SkillHub 包。正式发布到 SkillHub 需要 SkillHub 账号实名认证和 API Token；仓库不会在普通提交或打 Tag 时自动发布。正式发布工作流必须人工触发并明确确认。
+- 根据任务复杂度决定提示词结构，不对简单任务过度设计。
+- 复杂项目拆解：工作包、依赖、阶段检查点和验收标准。
+- 识别歧义、逻辑冲突、未确认假设、权限与安全风险。
+- 生成可独立复制到不同 Agent 使用的提示词。
 
 ## 仓库结构
 
-```text
-.agents/plugins/marketplace.json       # Codex Git 插件市场
-plugins/prompt-optimizer/plugin.json   # Codex 插件清单
-plugins/prompt-optimizer/skills/
-  prompt-optimizer/SKILL.md             # 唯一维护的核心 Skill
-  prompt-optimizer/references/         # 专业模板和工作流资料
-  prompt-optimizer/scripts/            # 可选本地提示词库工具
-packaging/                              # SkillHub 包构建与仓库预检
-.github/workflows/                      # CI、GitHub Release、手动 SkillHub 发布
-```
+- \`skill/prompt-optimizer/\`：SkillHub 发布源目录，根目录包含 SKILL.md。
+- \`plugins/prompt-optimizer/\`：Codex 插件包。
+- \`.agents/plugins/marketplace.json\`：Git-backed Codex 插件市场。
+- \`LICENSE\`：MIT 许可证。
+- \`CHANGELOG.md\`：版本变更记录。
 
-`plugins/prompt-optimizer/skills/prompt-optimizer/SKILL.md` 是唯一核心源文件。SkillHub 包由 `packaging/build_packages.py` 自动生成，生成时转换为 WorkBuddy/SkillHub 所需的元数据和引用格式，避免两套内容长期漂移。
+## SkillHub 发布
 
-## 本地提示词库（可选）
+SkillHub 官方发布流程要求发布者完成账号实名认证并创建 API Token。Windows 用户按 SkillHub 官方指南使用 WSL。
 
-核心优化能力不需要 Python。只有使用本地提示词库时才需要 Python 3.9+。
+官方指南：https://skillhub.cn/tutorials
 
-```bash
-python plugins/prompt-optimizer/skills/prompt-optimizer/scripts/prompt_library.py init
-python plugins/prompt-optimizer/skills/prompt-optimizer/scripts/prompt_library.py search "知识管理"
-```
+SkillHub 源目录：\`skill/prompt-optimizer/\`
 
-默认数据目录为 `~/AI-Prompt-Library`；可用 `PROMPT_OPTIMIZER_LIBRARY` 指定。提示词库与 Skill 安装目录分离，升级 Skill 不会覆盖个人提示词数据。
+发布前先执行预检：
 
-## 开发与验证
+\`\`\`bash
+skillhub publish skill/prompt-optimizer --dry-run
+\`\`\`
 
-```bash
-python -m unittest discover -s tests -v
-python packaging/validate_repo.py
-python packaging/build_packages.py --output dist
-```
+预检通过后，发布者在已登录的本地终端执行：
 
-构建结果：
+\`\`\`bash
+skillhub publish skill/prompt-optimizer --changelog "首次发布"
+\`\`\`
 
-- `dist/prompt-optimizer-codex-plugin-v1.0.0.zip`
-- `dist/prompt-optimizer-skillhub-v1.0.0.zip`
-- `dist/skillhub/prompt-optimizer/`（SkillHub CLI 发布目录）
+正式提交后通常先进入审核状态；提交成功不等于审核通过或已公开上架。请在 SkillHub 个人中心的「我的 Skill」查看审核结果。
 
-## SkillHub 发布边界
+**重要：** 不要把 SkillHub API Token 提交到 GitHub、写入仓库文件或粘贴到聊天中。
 
-预检命令（只校验，不发布）：
+## Codex 安装
 
-```bash
-skillhub publish dist/skillhub/prompt-optimizer --dry-run
-```
+本仓库提供 Codex Git-backed marketplace。按 Codex 官方文档，先添加市场：
 
-正式发布命令会向 SkillHub 提交审核，必须获得仓库所有者明确授权后才能执行：
+\`\`\`bash
+codex plugin marketplace add limax0524/prompt-optimizer-skill --ref main --sparse .agents/plugins --sparse plugins
+\`\`\`
 
-```bash
-skillhub publish dist/skillhub/prompt-optimizer --changelog "首次发布"
-```
+随后在支持插件目录的 Codex/ChatGPT 桌面客户端中打开 Plugins Directory，选择 Prompt Optimizer marketplace 并安装 prompt-optimizer。若使用纯 Codex Skill 目录，也可将 \`skill/prompt-optimizer/\` 复制到 \`~/.codex/skills/prompt-optimizer/\`。
 
-仓库中的 `skillhub-publish.yml` 仅提供手动触发入口，要求显式确认，并从 GitHub Secret `SKILLHUB_API_TOKEN` 读取凭证；不会由 push、pull request 或 tag 自动触发。
+官方说明：https://developers.openai.com/plugins/build/plugins
 
-## 安全与隐私
+## WorkBuddy 安装
 
-- 核心 Skill 不联网、不调用模型 API、不上传提示词。
-- 本地提示词库脚本只在明确调用时读写用户指定目录。
-- 不要将 API Token、密码、私人提示词库、用户数据或 `.env` 文件提交到仓库。
-- Skill 的执行始终受宿主 Agent 的系统规则、权限和安全策略约束。
+SkillHub 审核通过并公开后，在 WorkBuddy 中打开「专家·技能·连接器 → 技能 → SkillHub」，搜索「通用提示词优化器」或 slug \`prompt-optimizer-limax0524\)，然后安装。
 
-## 版本
+如需通过本地目录导入，可从仓库下载并解压，将 \`skill/prompt-optimizer/\` 作为 Skill 文件夹导入 WorkBuddy。
 
-遵循语义化版本（SemVer）。版本号需在插件清单、Skill 元数据、SkillHub 包和 Git Tag 中保持一致。详见 [CHANGELOG.md](CHANGELOG.md)。
+## 更新原则
 
-## 免责声明
+- GitHub 是源码维护位置。
+- SkillHub 版本需要在源码更新后，使用已认证的 SkillHub 发布身份再次提交审核。
+- GitHub 更新不会自动把新版本发布到 SkillHub；除非另行配置并验证发布自动化，否则每次发布都需要执行 SkillHub 发布流程。
+- 发布新版本时保持 slug 不变并递增 version，同时更新 CHANGELOG。
 
-本项目为独立个人项目，与 OpenAI、腾讯、WorkBuddy 或 SkillHub 官方无隶属或背书关系。
+## 当前发布状态
+
+- GitHub：公开仓库。
+- SkillHub：尚未提交正式审核；需完成发布者实名与本地 CLI 登录，并通过 dry-run 后提交。
+- Codex：仓库清单已提供，仍需在目标客户端完成安装验证。
+- WorkBuddy：待 SkillHub 审核通过后验证市场搜索与安装。
+

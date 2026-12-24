@@ -1,0 +1,20 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "prompt-optimizer",
+  "version": "1.0.0",
+  "description": "Turn rough ideas and task descriptions into clear, executable, testable, reusable prompts. Chinese-first, platform-agnostic.",
+  "author": {
+    "name": "limax0524",
+    "url": "https://github.com/limax0524"
+  },
+  "homepage": "https://github.com/limax0524/prompt-optimizer-skill",
+  "repository": "https://github.com/limax0524/prompt-optimizer-skill",
+  "license": "MIT",
+  "keywords": [
+    "prompt",
+    "prompt-engineering",
+    "agent-skills",
+    "chinese",
+    "productivity"
+  ]
+}

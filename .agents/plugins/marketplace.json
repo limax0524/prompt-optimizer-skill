@@ -1,0 +1,22 @@
+{
+  "name": "prompt-optimizer-marketplace",
+  "interface": {
+    "displayName": "Prompt Optimizer"
+  },
+  "plugins": [
+    {
+      "name": "prompt-optimizer",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/limax0524/prompt-optimizer-skill.git",
+        "path": "./plugins/prompt-optimizer",
+        "ref": "main"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}
