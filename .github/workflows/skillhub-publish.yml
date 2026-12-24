@@ -1,0 +1,106 @@
+name: Publish Prompt Optimizer to SkillHub
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_publish:
+        description: "确认向 SkillHub 正式提交审核？选择 NO 仅执行预检"
+        required: true
+        type: choice
+        options:
+          - NO
+          - YES
+        default: NO
+      changelog:
+        description: "本次发布说明"
+        required: true
+        type: string
+        default: "首次发布"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: prompt-optimizer-skillhub-publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate package metadata
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          p = Path("skill/prompt-optimizer/SKILL.md")
+          text = p.read_text(encoding="utf-8")
+          if not text.startswith("---\n"):
+              raise SystemExit("SKILL.md must start with YAML frontmatter")
+          frontmatter = text.split("---", 2)[1]
+          required = ["slug:", "displayName:", "version:", "summary:", "license:"]
+          missing = [key for key in required if not re.search(r"(?m)^" + re.escape(key), frontmatter)]
+          if missing:
+              raise SystemExit("Missing SkillHub metadata: " + ", ".join(missing))
+          if "slug: prompt-optimizer-limax0524" not in frontmatter:
+              raise SystemExit("Unexpected SkillHub slug")
+          if "version: 1.0.0" not in frontmatter:
+              raise SystemExit("SkillHub version is not 1.0.0")
+          if not Path("skill/prompt-optimizer/references/framework.md").is_file():
+              raise SystemExit("Missing framework reference")
+          if not Path("skill/prompt-optimizer/references/quality-checklist.md").is_file():
+              raise SystemExit("Missing quality checklist")
+          print("Package metadata and required files validated.")
+          PY
+
+      - name: Install SkillHub CLI
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fsSL https://skillhub.cn/install/install.sh | bash -s -- --cli-only
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          export PATH="$HOME/.local/bin:$PATH"
+          skillhub --version
+
+      - name: Run SkillHub dry-run
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PATH="$HOME/.local/bin:$PATH"
+          skillhub publish skill/prompt-optimizer --dry-run
+
+      - name: Login to SkillHub
+        if: \${{ inputs.confirm_publish == 'YES' }}
+        shell: bash
+        env:
+          SKILLHUB_API_TOKEN: \${{ secrets.SKILLHUB_API_TOKEN }}
+        run: |
+          set -euo pipefail
+          export PATH="$HOME/.local/bin:$PATH"
+          if [[ -z "\${SKILLHUB_API_TOKEN:-}" ]]; then
+            echo "::error::Missing repository Actions secret SKILLHUB_API_TOKEN"
+            exit 1
+          fi
+          skillhub login --key "$SKILLHUB_API_TOKEN" --host https://api.skillhub.cn
+          unset SKILLHUB_API_TOKEN
+          skillhub auth whoami
+
+      - name: Submit publication for review
+        if: \${{ inputs.confirm_publish == 'YES' }}
+        shell: bash
+        env:
+          CHANGELOG: \${{ inputs.changelog }}
+        run: |
+          set -euo pipefail
+          export PATH="$HOME/.local/bin:$PATH"
+          skillhub publish skill/prompt-optimizer --changelog "$CHANGELOG"
+
+      - name: Report dry-run only
+        if: \${{ inputs.confirm_publish != 'YES' }}
+        run: echo "Dry-run completed. No SkillHub submission was made."

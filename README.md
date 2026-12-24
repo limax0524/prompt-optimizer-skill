@@ -20,36 +20,41 @@
 - \`skill/prompt-optimizer/\`：SkillHub 发布源目录，根目录包含 SKILL.md。
 - \`plugins/prompt-optimizer/\`：Codex 插件包。
 - \`.agents/plugins/marketplace.json\`：Git-backed Codex 插件市场。
+- \`.github/workflows/skillhub-publish.yml\`：仅手动触发的 SkillHub 发布工作流。
 - \`LICENSE\`：MIT 许可证。
 - \`CHANGELOG.md\`：版本变更记录。
 
-## SkillHub 发布
+## SkillHub 正式发布（无需本地安装 CLI）
 
-SkillHub 官方发布流程要求发布者完成账号实名认证并创建 API Token。Windows 用户按 SkillHub 官方指南使用 WSL。
+本仓库提供 GitHub Actions 手动发布流程。普通 push、pull request 和 tag 不会触发正式发布。
 
-官方指南：https://skillhub.cn/tutorials
+### 一次性准备
 
-SkillHub 源目录：\`skill/prompt-optimizer/\`
+1. 登录 [SkillHub](https://skillhub.cn/) 并完成个人实名认证。
+2. 在 SkillHub 个人中心 → API keys 创建 API Token。
+3. 打开 GitHub 仓库 Settings → Secrets and variables → Actions。
+4. 新建 Repository secret，名称必须是 \`SKILLHUB_API_TOKEN\`，值填 SkillHub API Token。
 
-发布前先执行预检：
+不要把 Token 提交到仓库、写入文件或粘贴到聊天中。
 
-\`\`\`bash
-skillhub publish skill/prompt-optimizer --dry-run
-\`\`\`
+### 提交正式发布
 
-预检通过后，发布者在已登录的本地终端执行：
+1. 打开 GitHub 仓库的 Actions。
+2. 选择 **Publish Prompt Optimizer to SkillHub**。
+3. 点击 **Run workflow**。
+4. 首次可先选择 \`NO\`，只运行 SkillHub dry-run 预检。
+5. 预检通过后，再次运行并将 \`confirm_publish\` 设为 \`YES\`，填写 changelog。
+6. 工作流会登录 SkillHub、核对当前账号并提交审核。
 
-\`\`\`bash
-skillhub publish skill/prompt-optimizer --changelog "首次发布"
-\`\`\`
+发布提交成功通常显示 \`pending_review\`。这代表已提交审核，不代表已审核通过或已公开上架。最终状态请在 SkillHub 个人中心的「我的 Skill」查看。
 
-正式提交后通常先进入审核状态；提交成功不等于审核通过或已公开上架。请在 SkillHub 个人中心的「我的 Skill」查看审核结果。
+### 后续版本更新
 
-**重要：** 不要把 SkillHub API Token 提交到 GitHub、写入仓库文件或粘贴到聊天中。
+修改 Skill 后，保持 slug \`prompt-optimizer-limax0524\` 不变，递增 SKILL.md 和 Codex plugin.json 中的版本号，更新 CHANGELOG，再手动运行同一个工作流。无需在本地安装或运行 SkillHub CLI。
 
 ## Codex 安装
 
-本仓库提供 Codex Git-backed marketplace。按 Codex 官方文档，先添加市场：
+本仓库提供 Codex Git-backed marketplace。先添加市场：
 
 \`\`\`bash
 codex plugin marketplace add limax0524/prompt-optimizer-skill --ref main --sparse .agents/plugins --sparse plugins
@@ -61,21 +66,20 @@ codex plugin marketplace add limax0524/prompt-optimizer-skill --ref main --spars
 
 ## WorkBuddy 安装
 
-SkillHub 审核通过并公开后，在 WorkBuddy 中打开「专家·技能·连接器 → 技能 → SkillHub」，搜索「通用提示词优化器」或 slug \`prompt-optimizer-limax0524\)，然后安装。
+SkillHub 审核通过并公开后，在 WorkBuddy 中打开「专家·技能·连接器 → 技能 → SkillHub」，搜索「通用提示词优化器」或 slug \`prompt-optimizer-limax0524\`，然后安装。
 
 如需通过本地目录导入，可从仓库下载并解压，将 \`skill/prompt-optimizer/\` 作为 Skill 文件夹导入 WorkBuddy。
 
 ## 更新原则
 
 - GitHub 是源码维护位置。
-- SkillHub 版本需要在源码更新后，使用已认证的 SkillHub 发布身份再次提交审核。
-- GitHub 更新不会自动把新版本发布到 SkillHub；除非另行配置并验证发布自动化，否则每次发布都需要执行 SkillHub 发布流程。
-- 发布新版本时保持 slug 不变并递增 version，同时更新 CHANGELOG。
+- Codex Git marketplace 指向 main 分支；更新后可刷新 marketplace 获取新版本。
+- SkillHub 版本必须通过上述手动工作流再次提交审核；GitHub 更新不会自动改变 SkillHub 上架版本。
+- 发布新版本时保持 slug 不变并递增版本号。
 
 ## 当前发布状态
 
-- GitHub：公开仓库。
-- SkillHub：尚未提交正式审核；需完成发布者实名与本地 CLI 登录，并通过 dry-run 后提交。
+- GitHub：公开仓库，源码与平台清单已提交。
+- SkillHub：尚未正式提交审核；需要先配置 GitHub Actions secret \`SKILLHUB_API_TOKEN\`，再手动运行发布工作流。
 - Codex：仓库清单已提供，仍需在目标客户端完成安装验证。
 - WorkBuddy：待 SkillHub 审核通过后验证市场搜索与安装。
-
