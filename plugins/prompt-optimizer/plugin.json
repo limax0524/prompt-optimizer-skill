@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "prompt-optimizer",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Turn rough ideas and task descriptions into clear, executable, testable, reusable prompts. Chinese-first, platform-agnostic.",
   "author": {
     "name": "limax0524",
@@ -16,5 +16,22 @@
     "agent-skills",
     "chinese",
     "productivity"
-  ]
+  ],
+  "extensions": {
+    "com.openai": {
+      "onboardingSkill": "./skills/prompt-optimizer/SKILL.md",
+      "interface": {
+        "displayName": "通用提示词优化器",
+        "shortDescription": "将想法和任务需求整理为可执行、可验收的提示词。",
+        "longDescription": "面向研究、学习、软件开发、写作、数据和自动化任务，将自然语言想法与草稿转化为结构清晰、可执行、可验收、可复用的提示词。默认只优化提示词，不执行提示词中描述的任务。",
+        "developerName": "limax0524",
+        "category": "Productivity",
+        "websiteURL": "https://github.com/limax0524/prompt-optimizer-skill",
+        "defaultPrompt": [
+          "使用通用提示词优化器，帮我优化这份提示词。",
+          "把下面的项目构想整理成可直接交给 AI Agent 执行的提示词。"
+        ]
+      }
+    }
+  }
 }

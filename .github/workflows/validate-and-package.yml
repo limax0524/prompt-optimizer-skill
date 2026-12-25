@@ -1,0 +1,63 @@
+name: Validate and package OpenAI plugin
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "skill/**"
+      - "plugins/**"
+      - ".agents/plugins/marketplace.json"
+      - "scripts/**"
+      - "tests/**"
+      - "README.md"
+      - "CHANGELOG.md"
+      - ".github/workflows/validate-and-package.yml"
+      - ".github/workflows/skillhub-publish.yml"
+  pull_request:
+    paths:
+      - "skill/**"
+      - "plugins/**"
+      - ".agents/plugins/marketplace.json"
+      - "scripts/**"
+      - "tests/**"
+      - "README.md"
+      - "CHANGELOG.md"
+      - ".github/workflows/validate-and-package.yml"
+      - ".github/workflows/skillhub-publish.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-and-package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+
+      - name: Validate shared skill and plugin metadata
+        run: python3 scripts/validate-package.py
+
+      - name: Build portable OpenAI plugin ZIP
+        run: python3 scripts/build-plugin.py
+
+      - name: Read plugin version
+        id: meta
+        shell: bash
+        run: |
+          version="$(python3 -c 'import json; print(json.load(open("plugins/prompt-optimizer/plugin.json", encoding="utf-8"))["version"])')"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Upload installable plugin package
+        uses: actions/upload-artifact@v4
+        with:
+          name: prompt-optimizer-openai-plugin-${{ steps.meta.outputs.version }}
+          path: dist/prompt-optimizer-openai-plugin-${{ steps.meta.outputs.version }}.zip
+          if-no-files-found: error
+          retention-days: 30

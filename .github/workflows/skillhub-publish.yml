@@ -32,32 +32,8 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Validate package metadata
-        shell: bash
-        run: |
-          set -euo pipefail
-          python3 - <<'PY'
-          from pathlib import Path
-          import re
-          p = Path("skill/prompt-optimizer/SKILL.md")
-          text = p.read_text(encoding="utf-8")
-          if not text.startswith("---\n"):
-              raise SystemExit("SKILL.md must start with YAML frontmatter")
-          frontmatter = text.split("---", 2)[1]
-          required = ["slug:", "displayName:", "version:", "summary:", "license:"]
-          missing = [key for key in required if not re.search(r"(?m)^" + re.escape(key), frontmatter)]
-          if missing:
-              raise SystemExit("Missing SkillHub metadata: " + ", ".join(missing))
-          if "slug: prompt-optimizer-limax0524" not in frontmatter:
-              raise SystemExit("Unexpected SkillHub slug")
-          if "version: 1.0.0" not in frontmatter:
-              raise SystemExit("SkillHub version is not 1.0.0")
-          if not Path("skill/prompt-optimizer/references/framework.md").is_file():
-              raise SystemExit("Missing framework reference")
-          if not Path("skill/prompt-optimizer/references/quality-checklist.md").is_file():
-              raise SystemExit("Missing quality checklist")
-          print("Package metadata and required files validated.")
-          PY
+      - name: Validate shared SkillHub and OpenAI package
+        run: python3 scripts/validate-package.py
 
       - name: Install SkillHub CLI
         shell: bash
